@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#111827" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>Pile Volume</title>
+  <style>
+    body{font-family:system-ui;margin:0;background:#f6f7f9}
+    .wrap{max-width:520px;margin:0 auto;padding:14px}
+    .card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+    h1{font-size:18px;margin:0 0 10px}
+    label{display:block;font-size:13px;margin:12px 0 6px;opacity:.85}
+    select,input{width:100%;font-size:16px;padding:12px;border:1px solid #d7dbe0;border-radius:12px;background:#fff}
+    .row{display:flex;gap:10px}
+    .row>div{flex:1}
+    .out{margin-top:14px;padding:12px;background:#f2f5ff;border:1px solid #d7defa;border-radius:12px}
+    .big{font-size:22px;font-weight:700;margin:6px 0}
+    .muted{font-size:12px;opacity:.75}
+    button{width:100%;margin-top:12px;padding:12px;font-size:16px;border:0;border-radius:12px;background:#111827;color:#fff}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Pile / Column Volume</h1>
+
+      <label>Diameter</label>
+      <select id="dia">
+        <option value="150">150 mm</option>
+        <option value="300">300 mm</option>
+        <option value="450">450 mm</option>
+        <option value="600" selected>600 mm</option>
+        <option value="750">750 mm</option>
+        <option value="900">900 mm</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label>Length per pile (m)</label>
+          <input id="len" type="number" inputmode="decimal" step="0.1" value="15">
+        </div>
+        <div>
+          <label>Quantity</label>
+          <input id="qty" type="number" inputmode="numeric" step="1" value="1">
+        </div>
+      </div>
+
+      <label>Wastage (%)</label>
+      <input id="waste" type="number" inputmode="decimal" step="1" value="0">
+
+      <button id="calc">Calculate</button>
+
+      <div class="out" aria-live="polite">
+        <div class="muted">Volume per metre (m³/m)</div>
+        <div class="big" id="perM">—</div>
+
+        <div class="muted" style="margin-top:10px;">Total (m³)</div>
+        <div class="big" id="total">—</div>
+
+        <div class="muted" style="margin-top:10px;">Total incl. wastage (m³)</div>
+        <div class="big" id="totalW">—</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  function r(n, dp=3){ const f=10**dp; return Math.round(n*f)/f; }
+
+  function calc(){
+    const dMm = Number($("dia").value);
+    const L   = Number($("len").value || 0);
+    const Q   = Number($("qty").value || 0);
+    const W   = Number($("waste").value || 0);
+
+    const d = dMm / 1000;
+    const perM = Math.PI * (d/2) * (d/2);
+    const total = perM * L * Q;
+    const totalW = total * (1 + W/100);
+
+    $("perM").textContent  = `${r(perM,3)} m³/m`;
+    $("total").textContent = `${r(total,3)} m³`;
+    $("totalW").textContent= `${r(totalW,3)} m³`;
+  }
+
+  $("calc").addEventListener("click", calc);
+  ["dia","len","qty","waste"].forEach(id => $(id).addEventListener("input", calc));
+  calc();
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  }
+</script>
+</body>
+</html>
